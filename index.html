@@ -96,10 +96,14 @@ body:has(.nav.open) .scrim{opacity:1}
 .menu li[data-menu].on>a svg{transform:rotate(180deg)}
 .menu svg{transition:transform .3s}
 .logo{display:block;width:134px;height:22px;fill:var(--menu)}
+html{scrollbar-gutter:stable}html.lock{overflow:hidden}
 .menu{display:flex;gap:0;list-style:none;margin:0 auto;padding:0}
 .menu li>a{padding:17px 18px}
 .menu>li>a{display:flex;align-items:center;gap:6px;font:500 14px/18px "Albert Sans",sans-serif;color:var(--menu)}
-.menu svg{width:10px;height:6px;stroke:var(--chev)}
+.menu svg{width:10px;height:6px;stroke:var(--chev);transition:transform .3s,stroke .3s}
+.menu>li>a{transition:color .3s}
+.menu>li>a:hover,.menu>li>a:focus-visible{color:var(--accent)}
+.menu>li>a:hover svg,.menu>li>a:focus-visible svg,.menu li[data-menu].on>a svg{stroke:var(--accent)}
 
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;height:36px;padding:0 16px;border:1px solid var(--btn2-line);border-radius:2px;font:500 14px/20px "Albert Sans",sans-serif;letter-spacing:-.01em;white-space:nowrap;color:var(--btn2-fg)}
@@ -302,7 +306,8 @@ body:has(.nav.open) .scrim{opacity:1}
 <script>
 {
 /* ---------- hero background settings ---------- */
-const S={symY:113,step:26,first:24,roundness:6,lineFar:.45,gapEvery:[160,580],textFade:[520,900],symDot:14,
+const S={symY:113,step:26,first:24,roundness:6,lineFar:.45,gapEvery:[160,580],textFade:[520,900],symDot:14,symDots:false, // dots inside the symbol: off (plain shape)
+
   gap:32,                 // break around each dot (px): the dot sits in the middle with ~15px free on each side
   dotR:1, dotA:.85,       // orange dot: same 2px size as the dots inside the symbol
   spread:110,             // dots are spread evenly: no two closer than this (px)
@@ -389,7 +394,7 @@ function draw(){
   ctx.save();ctx.clip(G.shape,'evenodd');ctx.fillStyle=V('--sym-dot');
   SQ.length=0;const half=S.sq/2;
   for(let x=ox+5;x<ox+716;x+=S.symDot)for(let y=oy+5;y<oy+740;y+=S.symDot){
-    if(y-half>H)continue;ctx.beginPath();ctx.arc(x,y,1,0,6.2832);ctx.fill();
+    if(y-half>H)continue;if(S.symDots){ctx.beginPath();ctx.arc(x,y,1,0,6.2832);ctx.fill();}
     if(ctx.isPointInPath(G.shape,x*dpr,y*dpr,'evenodd')&&ctx.isPointInPath(G.shape,(x-half)*dpr,(y-half)*dpr,'evenodd')&&ctx.isPointInPath(G.shape,(x+half)*dpr,(y+half)*dpr,'evenodd'))SQ.push({x,y,lit:0,litT:-1,taken:false});}
   // the star cut-out in the middle: its outline and centre
   const inner=RINGS.reduce((a,r)=>r.length<a.length?r:a);STAR=new Path2D();inner.forEach((p,k)=>k?STAR.lineTo(p[0]+ox,p[1]+oy):STAR.moveTo(p[0]+ox,p[1]+oy));STAR.closePath();
@@ -498,8 +503,8 @@ document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',e=>{if(
 
 /* ---------- nav dropdowns: hover or focus an item, the bar opens downward ---------- */
 {const nav=document.querySelector('.nav');let t=0;
- const open=k=>{clearTimeout(t);nav.classList.add('open');nav.querySelectorAll('[data-menu]').forEach(li=>li.classList.toggle('on',li.dataset.menu===k));nav.querySelectorAll('.drop').forEach(d=>d.classList.toggle('on',d.dataset.panel===k));};
- const close=()=>{t=setTimeout(()=>{nav.classList.remove('open');nav.querySelectorAll('[data-menu]').forEach(li=>li.classList.remove('on'));},180);};
+ const open=k=>{clearTimeout(t);nav.classList.add('open');document.documentElement.classList.add('lock');nav.querySelectorAll('[data-menu]').forEach(li=>li.classList.toggle('on',li.dataset.menu===k));nav.querySelectorAll('.drop').forEach(d=>d.classList.toggle('on',d.dataset.panel===k));};
+ const close=()=>{t=setTimeout(()=>{nav.classList.remove('open');document.documentElement.classList.remove('lock');nav.querySelectorAll('[data-menu]').forEach(li=>li.classList.remove('on'));},180);};
  nav.querySelectorAll('[data-menu]').forEach(li=>{li.addEventListener('mouseenter',()=>open(li.dataset.menu));li.querySelector('a').addEventListener('focus',()=>open(li.dataset.menu));li.querySelector('a').addEventListener('click',e=>{e.preventDefault();nav.classList.contains('open')&&li.classList.contains('on')?close():open(li.dataset.menu);});});
  nav.querySelectorAll('.menu>li:not([data-menu]),.bar-top>.btn,.bar-top>a:first-child').forEach(el=>el.addEventListener('mouseenter',close));
  nav.querySelector('.bar').addEventListener('mouseleave',close);nav.querySelector('.bar').addEventListener('mouseenter',()=>clearTimeout(t));
